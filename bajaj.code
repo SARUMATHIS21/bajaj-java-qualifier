@@ -1,0 +1,64 @@
+import java.io.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import org.json.JSONObject;
+
+public class WebhookTest {
+    public static void main(String[] args) {
+        try {
+            URL url1 = new URL("https://bfhldevapigw.healthrx.co.in/hiring/generateWebhook/JAVA");
+            HttpURLConnection conn1 = (HttpURLConnection) url1.openConnection();
+            conn1.setRequestMethod("POST");
+            conn1.setRequestProperty("Content-Type", "application/json");
+            conn1.setDoOutput(true);
+
+            JSONObject body = new JSONObject();
+            body.put("name", "Sarumathi");
+            body.put("regNo", "22BEC0954");
+            body.put("email", "sarumathi.s@vitstudent.ac.in");
+
+            try (OutputStream os = conn1.getOutputStream()) {
+                byte[] input = body.toString().getBytes("utf-8");
+                os.write(input, 0, input.length);
+            }
+
+            BufferedReader br1 = new BufferedReader(new InputStreamReader(conn1.getInputStream(), "utf-8"));
+            StringBuilder response1 = new StringBuilder();
+            String responseLine1;
+            while ((responseLine1 = br1.readLine()) != null) {
+                response1.append(responseLine1.trim());
+            }
+            JSONObject resData = new JSONObject(response1.toString());
+            System.out.println(resData);
+
+            String accessToken = resData.getString("accessToken");
+
+            URL url2 = new URL("https://bfhldevapigw.healthrx.co.in/hiring/testWebhook/JAVA");
+            HttpURLConnection conn2 = (HttpURLConnection) url2.openConnection();
+            conn2.setRequestMethod("POST");
+            conn2.setRequestProperty("Authorization", accessToken);
+            conn2.setRequestProperty("Content-Type", "application/json");
+            conn2.setDoOutput(true);
+
+            JSONObject bodyQuery = new JSONObject();
+            bodyQuery.put("finalQuery", "SELECT e1.EMP_ID, e1.FIRST_NAME, e1.LAST_NAME, d.DEPARTMENT_NAME, COUNT(e2.EMP_ID) AS YOUNGER_EMPLOYEES_COUNT FROM EMPLOYEE e1 JOIN DEPARTMENT d ON e1.DEPARTMENT = d.DEPARTMENT_ID LEFT JOIN EMPLOYEE e2 ON e1.DEPARTMENT = e2.DEPARTMENT AND e2.DOB > e1.DOB GROUP BY e1.EMP_ID, e1.FIRST_NAME, e1.LAST_NAME, d.DEPARTMENT_NAME ORDER BY e1.EMP_ID DESC;");
+
+            try (OutputStream os = conn2.getOutputStream()) {
+                byte[] input = bodyQuery.toString().getBytes("utf-8");
+                os.write(input, 0, input.length);
+            }
+
+            BufferedReader br2 = new BufferedReader(new InputStreamReader(conn2.getInputStream(), "utf-8"));
+            StringBuilder response2 = new StringBuilder();
+            String responseLine2;
+            while ((responseLine2 = br2.readLine()) != null) {
+                response2.append(responseLine2.trim());
+            }
+            JSONObject resData2 = new JSONObject(response2.toString());
+            System.out.println(resData2);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
